@@ -1,56 +1,12 @@
 import { useRef, useEffect } from 'react'
 import { ArrowRight, LockKeyhole } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
-import { letter } from './content/letter'
-import { Diamond, Flourish } from './ornaments'
+import { Flourish } from './ornaments'
 import { ResetExperienceDialog } from './ResetExperienceDialog'
 import { useUnlock } from './unlock'
 import { HeroSection } from './features/home/HeroSection'
-
-const paper = 'bg-[radial-gradient(ellipse_at_center,#f7e8c8_10%,#ead7b0_67%,#c39b63_100%)] text-sepia'
-
-function PaperGrain() {
-  return <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-repeat opacity-[.19] mix-blend-multiply"
-    style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.53' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.7'/%3E%3C/svg%3E")` }} />
-}
-
-function Roll() {
-  return <div aria-hidden="true" className="relative z-10 mx-auto h-7 w-full rounded-[50%/22%] border border-[#76512f] bg-[linear-gradient(180deg,#74462c_0%,#d4aa71_20%,#f0d8a8_38%,#d2ac78_68%,#815334_95%)] shadow-[0_8px_14px_#1a0d13a8] before:absolute before:inset-y-0 before:left-0 before:w-4 before:rounded-[50%] before:bg-[repeating-radial-gradient(ellipse_at_center,#855735_0_1px,#b88b57_1px_2px,#e9ca91_2px_3px)] after:absolute after:inset-y-0 after:right-0 after:w-4 after:rounded-[50%] after:bg-[repeating-radial-gradient(ellipse_at_center,#855735_0_1px,#b88b57_1px_2px,#e9ca91_2px_3px)]" />
-}
-
-function WaxSeal({ opening, onOpen }: { opening: boolean; onOpen: () => void }) {
-  return <button data-testid="wax-seal" type="button" aria-label="Break the seal" aria-disabled={opening} onClick={onOpen}
-    className={`relative z-20 grid h-[5.1rem] w-[5.1rem] place-items-center rounded-[46%_52%_43%_48%] border border-[#d4937c]/55 bg-[radial-gradient(circle_at_32%_24%,#a95156_0%,#792c41_47%,#4b182a_82%)] text-[#ffccab] shadow-[inset_0_3px_5px_#ec9a8077,inset_0_-5px_7px_#330d24aa,0_6px_12px_#381422a6] transition-[filter,scale] enabled:hover:scale-105 enabled:hover:brightness-115 ${opening ? 'animate-seal-break' : 'cursor-pointer'}`}>
-    <span className="grid h-[3.6rem] w-[3.6rem] rotate-[-8deg] place-items-center rounded-full border-2 border-double border-[#e8a18d]/65 shadow-[inset_0_0_0_3px_#5b2436,inset_0_1px_4px_#330d24]">
-      <Diamond className="h-7 w-7" />
-    </span>
-    {opening && <svg aria-hidden="true" viewBox="0 0 80 80" className="absolute inset-0 h-full w-full"><path d="M45 1 35 23l8 12-14 13 9 10-7 21" fill="none" stroke="#2e101b" strokeWidth="2" /></svg>}
-  </button>
-}
-
-function LetterContent({ visible, opening }: { visible: boolean; opening: boolean }) {
-  return <div className={`grid ${opening ? 'min-h-[6.25rem] animate-unroll grid-rows-[0fr]' : 'grid-rows-[1fr]'}`} inert={!visible}>
-    <div className="min-h-0 overflow-hidden">
-      <article data-testid={visible ? 'letter-content' : undefined} className={`relative mx-2 -my-1 px-5 py-12 sm:mx-4 sm:px-12 sm:py-16 lg:px-[4.5rem] ${paper}`}>
-        <PaperGrain />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-3 border border-[#986e489c] sm:inset-5"/>
-        <div className={`relative ${opening ? 'animate-ink' : ''}`}>
-          <Flourish className="mx-auto w-14 text-[#805336]" />
-          <h3 tabIndex={-1} className="mt-3 text-center font-display text-4xl font-semibold outline-none sm:text-5xl">{letter.title}</h3>
-          <div className="mt-8 space-y-5 font-prose text-base leading-[1.9] sm:text-lg">
-            <p className="italic">{letter.salutation}</p>
-            {letter.paragraphs.map((paragraph, i) => <p key={i} className={paragraph.startsWith('[') ? 'text-sm italic' : undefined}>{paragraph}</p>)}
-          </div>
-          <div className="mt-8">
-            <p className="font-prose text-base italic">{letter.signoff}</p>
-            <p className="mt-1 font-signature text-5xl leading-relaxed sm:text-6xl">{letter.signature}</p>
-            <time dateTime="2026-12-19" className="font-sans text-sm tracking-[.12em] uppercase">{letter.date}</time>
-          </div>
-        </div>
-      </article>
-    </div>
-  </div>
-}
+import { LetterContent } from './features/home/letter/LetterContent'
+import { PaperGrain, PaperRoll, WaxSeal } from './features/home/letter/PaperArtifacts'
 
 function ParchmentScroll() {
   const { phase, open } = useUnlock()
@@ -69,14 +25,14 @@ function ParchmentScroll() {
   }
   return <div className="mx-auto mt-12 w-full max-w-2xl">
     <div className="relative mx-auto w-full" aria-busy={opening}>
-      <Roll />
+      <PaperRoll />
       {!visible && <div className={`relative ${opening ? 'h-0' : 'h-[6.25rem]'}`}>
         <div aria-hidden="true" className={`absolute inset-x-2 top-[-8px] h-28 bg-[linear-gradient(180deg,#9b7044,#e2bd81_22%,#f5dfaa_52%,#c39c65_82%,#855533)] sm:inset-x-4 ${opening ? 'animate-seal-break' : ''}`}><PaperGrain /></div>
         <div aria-hidden="true" className={`absolute top-[-10px] left-1/2 z-10 h-[7.5rem] w-[3.75rem] -translate-x-1/2 border-x border-[#d7a589]/45 bg-[linear-gradient(90deg,#4b1629,#874353_35%,#61283d_70%,#3f1427)] ${opening ? 'animate-ribbon-loosen' : ''}`} />
         <div className="absolute top-2 left-1/2 z-20 -translate-x-1/2"><WaxSeal opening={opening} onOpen={activate} /></div>
       </div>}
       {(opening || visible) && <LetterContent visible={visible} opening={opening} />}
-      <Roll />
+      <PaperRoll />
     </div>
     <div className="mt-7 flex min-h-12 flex-col items-center gap-2">
       {visible ? <>

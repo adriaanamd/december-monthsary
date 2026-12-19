@@ -62,6 +62,7 @@ describe("story pages", () => {
     act(() => vi.advanceTimersByTime(2450))
 
     expect(screen.getByTestId("letter-content")).toBeInTheDocument()
+    expect(screen.getByTestId("letter-content")).toHaveTextContent("Adriaan")
     expect(screen.getByTestId("unlock-poems-button")).toHaveAttribute("href", "/poems")
     expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("true")
   })
