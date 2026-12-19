@@ -73,9 +73,38 @@ describe("story pages", () => {
     localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
     renderRoute("/poems/01");
 
-    expect(await screen.findByTestId("poem-content")).toHaveTextContent("Poem forthcoming.");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(poems[0].themeTitle);
+    expect(await screen.findByTestId("poem-content")).toHaveTextContent(
+      "A clockmaker once carved an hour without a name,",
+    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(poems[0].title!);
     expect(screen.getByTestId("next-poem")).toHaveAttribute("href", poems[1].slug);
+  });
+
+  it("shows poem five as five titled acts", async () => {
+    localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    renderRoute("/poems/05");
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "The History That Almost Never Happened",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "The Accidents of Existence" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "The Innocence of the Opening Pages" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "The Privilege of Hindsight" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "The Right to Rewrite History" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "The Beginning, Once More" }),
+    ).toBeInTheDocument();
   });
 
   it("shows a not-found page for unknown poem chapters", async () => {

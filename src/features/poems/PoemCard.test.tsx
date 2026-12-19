@@ -11,8 +11,10 @@ describe("poem card", () => {
 
     const card = await screen.findByTestId("poem-card-01");
     expect(card).toHaveAttribute("href", "/poems/01");
-    expect(screen.getByRole("heading", { name: "Six Months of Memories" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "The Museum of Unmanufactured Things" }),
+    ).toBeInTheDocument();
     expect(screen.getByText(poem01.description)).toBeInTheDocument();
-    expect(within(card).getByText("Text forthcoming")).toBeInTheDocument();
+    expect(within(card).getByText(/\d+ min read/)).toBeInTheDocument();
   });
 });

@@ -62,7 +62,8 @@ export function getPoemTitle(poem: Poem) {
 }
 
 export function getPoemReadTime(poem: Poem) {
-  const words = poem.stanzas.flat().join(" ").trim().match(/\S+/g)?.length ?? 0;
+  const stanzas = poem.acts?.flatMap((act) => act.stanzas) ?? poem.stanzas;
+  const words = stanzas.flat().join(" ").trim().match(/\S+/g)?.length ?? 0;
   return words ? `${Math.ceil(words / 200)} min read` : "Text forthcoming";
 }
 
