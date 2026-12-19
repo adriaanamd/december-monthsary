@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { RouterProvider } from "@tanstack/react-router";
 import { createStoryTestRouter } from "./test/storyRouter";
 import { UnlockProvider, useUnlock } from "./unlock";
@@ -33,6 +33,7 @@ describe("unlock experience", () => {
 
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -45,6 +46,38 @@ describe("unlock experience", () => {
 
     expect(screen.getByLabelText("unlock phase")).toHaveTextContent("locked");
     fireEvent.click(screen.getByRole("button", { name: "Open" }));
+
+    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("unlocked");
+    expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("true");
+  });
+
+  it("waits for the seal opening animation before granting access", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockReturnValue({
+        matches: false,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
+    );
+    render(
+      <UnlockProvider>
+        <UnlockControls />
+      </UnlockProvider>,
+    );
+    vi.useFakeTimers();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+
+    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("opening");
+    expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBeNull();
+    act(() => vi.advanceTimersByTime(2449));
+    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("opening");
+    expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBeNull();
+
+    act(() => vi.advanceTimersByTime(1));
 
     expect(screen.getByLabelText("unlock phase")).toHaveTextContent("unlocked");
     expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("true");
