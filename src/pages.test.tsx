@@ -78,6 +78,13 @@ describe("story pages", () => {
     expect(screen.getByTestId("next-poem")).toHaveAttribute("href", poems[1].slug)
   })
 
+  it("shows a not-found page for unknown poem chapters", async () => {
+    localStorage.setItem("monthsary.scrollUnlocked.v1", "true")
+    renderRoute("/poems/unknown")
+
+    expect(await screen.findByRole("heading", { name: "A missing page" })).toBeInTheDocument()
+  })
+
   it("includes the anniversary closing with its fallback photograph", async () => {
     localStorage.setItem("monthsary.scrollUnlocked.v1", "true")
     renderRoute("/poems/06")
