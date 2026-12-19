@@ -1,8 +1,8 @@
-import { ArrowRight } from "lucide-react"
-import { Link } from "@tanstack/react-router"
-import type { Poem } from "../../content/poems/types"
-import { ChapterMotif } from "../../ornaments"
-import { getPoemReadTime, getPoemTitle } from "./poemPresentation"
+import { ArrowRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import type { Poem } from "../../content/poems/types";
+import { ChapterMotif } from "../../ornaments";
+import { getPoemReadTime, getPoemTitle } from "./poemPresentation";
 
 export function PoemCard({ poem }: { poem: Poem }) {
   return (
@@ -20,7 +20,9 @@ export function PoemCard({ poem }: { poem: Poem }) {
       </div>
       <div>
         <h2 className="font-display text-4xl leading-[.95] font-medium">{getPoemTitle(poem)}</h2>
-        <p className="mt-2.5 font-prose text-sm leading-relaxed text-[#f1dacf]">{poem.description}</p>
+        <p className="mt-2.5 font-prose text-sm leading-relaxed text-[#f1dacf]">
+          {poem.description}
+        </p>
         <p className="mt-3 text-sm text-[#e7b89e]">{getPoemReadTime(poem)}</p>
       </div>
       <ArrowRight
@@ -29,5 +31,5 @@ export function PoemCard({ poem }: { poem: Poem }) {
         className="mt-1 shrink-0 text-[#e7b89e] transition-transform group-hover:translate-x-1"
       />
     </Link>
-  )
+  );
 }

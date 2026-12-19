@@ -1,7 +1,7 @@
-import { Diamond } from "../../../ornaments"
+import { Diamond } from "../../../ornaments";
 
 export const letterPaperClass =
-  "bg-[radial-gradient(ellipse_at_center,#f7e8c8_10%,#ead7b0_67%,#c39b63_100%)] text-sepia"
+  "bg-[radial-gradient(ellipse_at_center,#f7e8c8_10%,#ead7b0_67%,#c39b63_100%)] text-sepia";
 
 export function PaperGrain() {
   return (
@@ -10,10 +10,10 @@ export function PaperGrain() {
       className="pointer-events-none absolute inset-0 bg-repeat opacity-[.19] mix-blend-multiply"
       style={{
         backgroundImage:
-          'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'150\' height=\'150\'%3E%3Cfilter id=\'grain\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.53\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23grain)\' opacity=\'.7\'/%3E%3C/svg%3E")',
+          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.53' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.7'/%3E%3C/svg%3E\")",
       }}
     />
-  )
+  );
 }
 
 export function PaperRoll() {
@@ -22,7 +22,7 @@ export function PaperRoll() {
       aria-hidden="true"
       className="relative z-10 mx-auto h-7 w-full rounded-[50%/22%] border border-[#76512f] bg-[linear-gradient(180deg,#74462c_0%,#d4aa71_20%,#f0d8a8_38%,#d2ac78_68%,#815334_95%)] shadow-[0_8px_14px_#1a0d13a8] before:absolute before:inset-y-0 before:left-0 before:w-4 before:rounded-[50%] before:bg-[repeating-radial-gradient(ellipse_at_center,#855735_0_1px,#b88b57_1px_2px,#e9ca91_2px_3px)] after:absolute after:inset-y-0 after:right-0 after:w-4 after:rounded-[50%] after:bg-[repeating-radial-gradient(ellipse_at_center,#855735_0_1px,#b88b57_1px_2px,#e9ca91_2px_3px)]"
     />
-  )
+  );
 }
 
 export function WaxSeal({ opening, onOpen }: { opening: boolean; onOpen: () => void }) {
@@ -44,5 +44,5 @@ export function WaxSeal({ opening, onOpen }: { opening: boolean; onOpen: () => v
         </svg>
       )}
     </button>
-  )
+  );
 }

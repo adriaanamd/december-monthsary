@@ -1,5 +1,5 @@
-import { HeroSection } from "./features/home/HeroSection"
-import { LetterSection } from "./features/home/LetterSection"
+import { HeroSection } from "./features/home/HeroSection";
+import { LetterSection } from "./features/home/LetterSection";
 
 export default function Home() {
   return (
@@ -7,5 +7,5 @@ export default function Home() {
       <HeroSection />
       <LetterSection />
     </main>
-  )
+  );
 }

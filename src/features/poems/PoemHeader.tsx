@@ -1,9 +1,9 @@
-import { heroImage } from "../../content/images"
-import type { Poem } from "../../content/poems/types"
-import { ChapterMotif } from "../../ornaments"
-import { getPoemTitle } from "./poemPresentation"
+import { heroImage } from "../../content/images";
+import type { Poem } from "../../content/poems/types";
+import { ChapterMotif } from "../../ornaments";
+import { getPoemTitle } from "./poemPresentation";
 
-const label = "text-sm font-medium tracking-[.045em]"
+const label = "text-sm font-medium tracking-[.045em]";
 
 export function PoemHeader({ poem }: { poem: Poem }) {
   return (
@@ -29,5 +29,5 @@ export function PoemHeader({ poem }: { poem: Poem }) {
         {poem.dedication && <p className="mt-4 font-signature text-4xl">{poem.dedication}</p>}
       </div>
     </header>
-  )
+  );
 }

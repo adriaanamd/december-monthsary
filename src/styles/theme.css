@@ -11,9 +11,9 @@
   --color-sepia: #62452f;
   --color-rose: #b88b95;
   --color-obsidian: #151217;
-  --animate-unroll: unroll 2.45s cubic-bezier(.4,0,.2,1) both;
-  --animate-seal-break: seal-break .85s ease-in both;
-  --animate-ribbon-loosen: ribbon-loosen 1.05s .2s ease-in-out both;
+  --animate-unroll: unroll 2.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-seal-break: seal-break 0.85s ease-in both;
+  --animate-ribbon-loosen: ribbon-loosen 1.05s 0.2s ease-in-out both;
   --animate-ink: ink 2.45s ease both;
   --animate-glint: glint 3s ease-out both;
 }

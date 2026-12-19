@@ -1,4 +1,4 @@
-import { ResetExperienceDialog } from "../../ResetExperienceDialog"
+import { ResetExperienceDialog } from "../../ResetExperienceDialog";
 
 export function AppFooter() {
   return (
@@ -8,5 +8,5 @@ export function AppFooter() {
         <ResetExperienceDialog />
       </div>
     </footer>
-  )
+  );
 }

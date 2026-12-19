@@ -1,10 +1,10 @@
-import { useEffect } from "react"
-import { Outlet, useNavigate } from "@tanstack/react-router"
-import { useUnlock } from "../../unlock"
+import { useEffect } from "react";
+import { Outlet, useNavigate } from "@tanstack/react-router";
+import { useUnlock } from "../../unlock";
 
 export function ProtectedRouteLayout() {
-  const { phase } = useUnlock()
-  const navigate = useNavigate()
+  const { phase } = useUnlock();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (phase === "locked") {
@@ -13,17 +13,21 @@ export function ProtectedRouteLayout() {
         hash: "letter",
         replace: true,
         state: { lockedRedirect: true },
-      })
+      });
     }
-  }, [phase, navigate])
+  }, [phase, navigate]);
 
   if (phase !== "unlocked") {
     return (
-      <main id="main" role="status" className="grid min-h-[60svh] place-items-center text-sm italic">
+      <main
+        id="main"
+        role="status"
+        className="grid min-h-[60svh] place-items-center text-sm italic"
+      >
         Checking access…
       </main>
-    )
+    );
   }
 
-  return <Outlet />
+  return <Outlet />;
 }

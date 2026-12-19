@@ -1,7 +1,7 @@
-import { ArrowLeft } from "lucide-react"
-import { Link } from "@tanstack/react-router"
-import { poems } from "../../content/poems"
-import { PoemCard } from "./PoemCard"
+import { ArrowLeft } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { poems } from "../../content/poems";
+import { PoemCard } from "./PoemCard";
 
 export function PoetryCollection() {
   return (
@@ -30,12 +30,14 @@ export function PoetryCollection() {
           </p>
         </header>
         <div className="grid gap-x-10 sm:grid-cols-2">
-          {poems.map((poem) => <PoemCard key={poem.id} poem={poem} />)}
+          {poems.map((poem) => (
+            <PoemCard key={poem.id} poem={poem} />
+          ))}
         </div>
         <p className="mt-4 w-full border-t border-[#9d7972]/70 pt-4 text-sm text-[#e7b89e]">
           Provisional chapter titles
         </p>
       </div>
     </main>
-  )
+  );
 }

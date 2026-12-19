@@ -1,10 +1,10 @@
-import type { ReactNode } from "react"
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router"
-import { AppFooter } from "../components/layout/AppFooter"
-import { NotFoundPage } from "../components/layout/NotFoundPage"
-import { PageTransition } from "../components/layout/PageTransition"
-import { UnlockProvider } from "../unlock"
-import "../index.css"
+import type { ReactNode } from "react";
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { AppFooter } from "../components/layout/AppFooter";
+import { NotFoundPage } from "../components/layout/NotFoundPage";
+import { PageTransition } from "../components/layout/PageTransition";
+import { UnlockProvider } from "../unlock";
+import "../index.css";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -19,7 +19,7 @@ export const Route = createRootRoute({
   }),
   component: RootComponent,
   notFoundComponent: NotFoundPage,
-})
+});
 
 function RootComponent() {
   return (
@@ -35,7 +35,7 @@ function RootComponent() {
         <AppFooter />
       </UnlockProvider>
     </RootDocument>
-  )
+  );
 }
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
@@ -49,5 +49,5 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
         <Scripts />
       </body>
     </html>
-  )
+  );
 }

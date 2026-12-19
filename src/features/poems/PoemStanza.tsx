@@ -10,5 +10,5 @@ export function PoemStanza({ lines }: { lines: readonly string[] }) {
         </span>
       ))}
     </p>
-  )
+  );
 }

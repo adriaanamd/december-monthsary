@@ -1,28 +1,30 @@
-import { useEffect, useRef } from "react"
-import { ArrowRight, LockKeyhole } from "lucide-react"
-import { Link, useRouterState } from "@tanstack/react-router"
-import { Flourish } from "../../ornaments"
-import { ResetExperienceDialog } from "../../ResetExperienceDialog"
-import { useUnlock } from "../../unlock"
-import { LetterContent } from "./letter/LetterContent"
-import { PaperGrain, PaperRoll, WaxSeal } from "./letter/PaperArtifacts"
+import { useEffect, useRef } from "react";
+import { ArrowRight, LockKeyhole } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Flourish } from "../../ornaments";
+import { ResetExperienceDialog } from "../../ResetExperienceDialog";
+import { useUnlock } from "../../unlock";
+import { LetterContent } from "./letter/LetterContent";
+import { PaperGrain, PaperRoll, WaxSeal } from "./letter/PaperArtifacts";
 
 function ParchmentScroll() {
-  const { phase, open } = useUnlock()
-  const activeBefore = useRef(false)
-  const opening = phase === "opening"
-  const visible = phase === "unlocked"
+  const { phase, open } = useUnlock();
+  const activeBefore = useRef(false);
+  const opening = phase === "opening";
+  const visible = phase === "unlocked";
 
   useEffect(() => {
     if (visible && activeBefore.current) {
-      document.querySelector<HTMLElement>('[data-testid="letter-content"] h3')?.focus({ preventScroll: true })
-      activeBefore.current = false
+      document
+        .querySelector<HTMLElement>('[data-testid="letter-content"] h3')
+        ?.focus({ preventScroll: true });
+      activeBefore.current = false;
     }
-  }, [visible])
+  }, [visible]);
 
   function activate() {
-    activeBefore.current = true
-    open()
+    activeBefore.current = true;
+    open();
   }
 
   return (
@@ -57,12 +59,15 @@ function ParchmentScroll() {
               to="/poems"
               className="inline-flex min-h-12 items-center justify-center gap-3 border border-gold bg-[#e9c38d] px-4 py-2.5 text-center text-sm font-semibold text-midnight transition-colors hover:bg-ivory sm:px-6"
             >
-              Discover the Words I Saved for You <ArrowRight aria-hidden="true" size={18} className="shrink-0" />
+              Discover the Words I Saved for You{" "}
+              <ArrowRight aria-hidden="true" size={18} className="shrink-0" />
             </Link>
             <ResetExperienceDialog reseal />
           </>
         ) : opening ? (
-          <p role="status" className="py-3 font-prose text-sm text-ivory italic">Opening the letter…</p>
+          <p role="status" className="py-3 font-prose text-sm text-ivory italic">
+            Opening the letter…
+          </p>
         ) : (
           <button
             type="button"
@@ -74,11 +79,11 @@ function ParchmentScroll() {
         )}
       </div>
     </div>
-  )
+  );
 }
 
 export function LetterSection() {
-  const locationState = useRouterState({ select: (state) => state.location.state })
+  const locationState = useRouterState({ select: (state) => state.location.state });
   return (
     <section
       data-testid="scroll-section"
@@ -87,7 +92,9 @@ export function LetterSection() {
       className="bg-[radial-gradient(ellipse_at_50%_35%,#462531_0%,#291820_68%)] px-5 pt-16 pb-20 text-center sm:pt-20 sm:pb-24"
     >
       <Flourish className="mx-auto mb-6 w-[4.5rem] text-gold" />
-      <p className="font-sans text-sm font-medium tracking-[.25em] text-[#e9c38d] uppercase">Private correspondence</p>
+      <p className="font-sans text-sm font-medium tracking-[.25em] text-[#e9c38d] uppercase">
+        Private correspondence
+      </p>
       <h2
         id="letter-heading"
         tabIndex={-1}
@@ -95,9 +102,14 @@ export function LetterSection() {
       >
         There are things a photograph <em className="text-[#efbd9c]">cannot say.</em>
       </h2>
-      <p className="mx-auto mt-5 font-prose text-base text-[#f1d8d0] italic">Some words were meant for you alone.</p>
+      <p className="mx-auto mt-5 font-prose text-base text-[#f1d8d0] italic">
+        Some words were meant for you alone.
+      </p>
       {locationState?.lockedRedirect && (
-        <p role="status" className="mx-auto mt-6 max-w-sm border border-gold/50 bg-midnight px-4 py-3 text-sm text-ivory">
+        <p
+          role="status"
+          className="mx-auto mt-6 max-w-sm border border-gold/50 bg-midnight px-4 py-3 text-sm text-ivory"
+        >
           Every story has a beginning. Open the letter first.
         </p>
       )}
@@ -105,5 +117,5 @@ export function LetterSection() {
         <ParchmentScroll />
       </div>
     </section>
-  )
+  );
 }

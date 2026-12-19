@@ -1,11 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { RouterProvider } from "@tanstack/react-router"
-import { createStoryTestRouter } from "./test/storyRouter"
-import { UnlockProvider, useUnlock } from "./unlock"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { RouterProvider } from "@tanstack/react-router";
+import { createStoryTestRouter } from "./test/storyRouter";
+import { UnlockProvider, useUnlock } from "./unlock";
 
 function UnlockControls() {
-  const { phase, open, reset } = useUnlock()
+  const { phase, open, reset } = useUnlock();
 
   return (
     <>
@@ -13,12 +13,12 @@ function UnlockControls() {
       <button onClick={open}>Open</button>
       <button onClick={reset}>Reset</button>
     </>
-  )
+  );
 }
 
 describe("unlock experience", () => {
   beforeEach(() => {
-    localStorage.clear()
+    localStorage.clear();
     vi.stubGlobal(
       "matchMedia",
       vi.fn().mockReturnValue({
@@ -28,54 +28,56 @@ describe("unlock experience", () => {
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
       }),
-    )
-  })
+    );
+  });
 
   afterEach(() => {
-    cleanup()
-    vi.unstubAllGlobals()
-  })
+    cleanup();
+    vi.unstubAllGlobals();
+  });
 
   it("opens immediately for reduced motion and persists access", () => {
     render(
       <UnlockProvider>
         <UnlockControls />
       </UnlockProvider>,
-    )
+    );
 
-    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("locked")
-    fireEvent.click(screen.getByRole("button", { name: "Open" }))
+    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("locked");
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
 
-    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("unlocked")
-    expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("true")
-  })
+    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("unlocked");
+    expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("true");
+  });
 
   it("restores saved access and clears it on reset", () => {
-    localStorage.setItem("monthsary.scrollUnlocked.v1", "true")
+    localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
     const view = render(
       <UnlockProvider>
         <UnlockControls />
       </UnlockProvider>,
-    )
+    );
 
-    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("unlocked")
-    fireEvent.click(screen.getByRole("button", { name: "Reset" }))
+    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("unlocked");
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
 
-    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("locked")
-    expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("false")
-    view.unmount()
-  })
+    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("locked");
+    expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("false");
+    view.unmount();
+  });
 
   it("redirects locked poem visits to the letter", async () => {
-    render(<RouterProvider router={createStoryTestRouter("/poems")} />)
+    render(<RouterProvider router={createStoryTestRouter("/poems")} />);
 
-    expect(await screen.findByText("Every story has a beginning. Open the letter first.")).toBeInTheDocument()
-  })
+    expect(
+      await screen.findByText("Every story has a beginning. Open the letter first."),
+    ).toBeInTheDocument();
+  });
 
   it("allows direct poem visits when access was already saved", async () => {
-    localStorage.setItem("monthsary.scrollUnlocked.v1", "true")
-    render(<RouterProvider router={createStoryTestRouter("/poems")} />)
+    localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    render(<RouterProvider router={createStoryTestRouter("/poems")} />);
 
-    expect(await screen.findByTestId("poetry-collection")).toBeInTheDocument()
-  })
-})
+    expect(await screen.findByTestId("poetry-collection")).toBeInTheDocument();
+  });
+});

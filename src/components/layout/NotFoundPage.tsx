@@ -1,5 +1,5 @@
-import { ArrowLeft } from "lucide-react"
-import { Link } from "@tanstack/react-router"
+import { ArrowLeft } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
 export function NotFoundPage() {
   return (
@@ -10,7 +10,10 @@ export function NotFoundPage() {
     >
       <div>
         <p className="text-sm font-medium tracking-[.2em] text-[#edc18c]">404</p>
-        <h1 tabIndex={-1} className="mt-4 font-display text-6xl font-medium outline-none sm:text-8xl">
+        <h1
+          tabIndex={-1}
+          className="mt-4 font-display text-6xl font-medium outline-none sm:text-8xl"
+        >
           A missing page
         </h1>
         <p className="mx-auto mt-4 max-w-sm font-prose text-base leading-relaxed text-[#f4ded0]">
@@ -24,5 +27,5 @@ export function NotFoundPage() {
         </Link>
       </div>
     </main>
-  )
+  );
 }

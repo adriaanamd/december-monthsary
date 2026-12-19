@@ -1,12 +1,12 @@
-import { ArrowLeft } from "lucide-react"
-import { Link } from "@tanstack/react-router"
-import type { Poem } from "../../content/poems/types"
-import { GoldenAnniversaryClosing } from "./GoldenAnniversaryClosing"
-import { PoemHeader } from "./PoemHeader"
-import { PoemNavigation } from "./PoemNavigation"
-import { PoemStanza } from "./PoemStanza"
-import { getPoemThemeStyle } from "./poemPresentation"
-import { ReadingProgress } from "./ReadingProgress"
+import { ArrowLeft } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import type { Poem } from "../../content/poems/types";
+import { GoldenAnniversaryClosing } from "./GoldenAnniversaryClosing";
+import { PoemHeader } from "./PoemHeader";
+import { PoemNavigation } from "./PoemNavigation";
+import { PoemStanza } from "./PoemStanza";
+import { getPoemThemeStyle } from "./poemPresentation";
+import { ReadingProgress } from "./ReadingProgress";
 
 export function PoemPage({ poem }: { poem: Poem }) {
   return (
@@ -49,5 +49,5 @@ export function PoemPage({ poem }: { poem: Poem }) {
         <PoemNavigation poem={poem} />
       </div>
     </main>
-  )
+  );
 }

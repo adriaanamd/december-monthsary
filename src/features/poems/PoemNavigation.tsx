@@ -1,13 +1,13 @@
-import { ArrowLeft, ArrowRight } from "lucide-react"
-import { Link } from "@tanstack/react-router"
-import { poems } from "../../content/poems"
-import type { Poem } from "../../content/poems/types"
-import { getPoemTitle } from "./poemPresentation"
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { poems } from "../../content/poems";
+import type { Poem } from "../../content/poems/types";
+import { getPoemTitle } from "./poemPresentation";
 
 export function PoemNavigation({ poem }: { poem: Poem }) {
-  const index = poems.indexOf(poem)
-  const previous = poems[index - 1]
-  const next = poems[index + 1]
+  const index = poems.indexOf(poem);
+  const previous = poems[index - 1];
+  const next = poems[index + 1];
 
   return (
     <nav
@@ -43,5 +43,5 @@ export function PoemNavigation({ poem }: { poem: Poem }) {
         Return to the collection
       </Link>
     </nav>
-  )
+  );
 }

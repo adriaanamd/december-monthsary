@@ -1,15 +1,15 @@
-import { useRef, useState } from "react"
-import { ArrowDown } from "lucide-react"
-import { Link } from "@tanstack/react-router"
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
-import { heroImage } from "../../content/images"
+import { useRef, useState } from "react";
+import { ArrowDown } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { heroImage } from "../../content/images";
 
 export function HeroSection() {
-  const hero = useRef<HTMLElement>(null)
-  const [failed, setFailed] = useState(false)
-  const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: hero, offset: ["start start", "end start"] })
-  const drift = useTransform(scrollYProgress, [0, 1], ["0%", "9%"])
+  const hero = useRef<HTMLElement>(null);
+  const [failed, setFailed] = useState(false);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
+  const drift = useTransform(scrollYProgress, [0, 1], ["0%", "9%"]);
 
   return (
     <section
@@ -23,7 +23,9 @@ export function HeroSection() {
         style={reduce ? undefined : { y: drift }}
       >
         {failed ? (
-          <p className="absolute top-28 right-5 bg-midnight px-4 py-2 text-sm sm:right-14">Artwork unavailable</p>
+          <p className="absolute top-28 right-5 bg-midnight px-4 py-2 text-sm sm:right-14">
+            Artwork unavailable
+          </p>
         ) : (
           <picture className="absolute inset-0 block">
             <source media="(max-width: 640px)" srcSet={heroImage.mobileSrc} />
@@ -71,9 +73,14 @@ export function HeroSection() {
           hash="letter"
           className="group mt-5 inline-flex min-h-12 items-center gap-8 border-b border-[#eac291]/70 pr-1 text-sm font-medium text-[#fff0d7] hover:border-ivory hover:text-white sm:mt-7"
         >
-          Read the letter <ArrowDown size={17} aria-hidden="true" className="transition-transform group-hover:translate-y-1" />
+          Read the letter{" "}
+          <ArrowDown
+            size={17}
+            aria-hidden="true"
+            className="transition-transform group-hover:translate-y-1"
+          />
         </Link>
       </div>
     </section>
-  )
+  );
 }

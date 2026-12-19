@@ -1,25 +1,25 @@
-import { useEffect, useRef, useState } from "react"
-import { Link } from "@tanstack/react-router"
-import { closingImage } from "../../content/images"
+import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { closingImage } from "../../content/images";
 
-const label = "text-sm font-medium tracking-[.045em]"
+const label = "text-sm font-medium tracking-[.045em]";
 
 export function GoldenAnniversaryClosing({ statement }: { statement?: string }) {
-  const [imageFailed, setImageFailed] = useState(false)
-  const section = useRef<HTMLElement>(null)
-  const [inView, setInView] = useState(false)
+  const [imageFailed, setImageFailed] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
-    if (!section.current) return
+    if (!section.current) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        setInView(true)
-        observer.disconnect()
+        setInView(true);
+        observer.disconnect();
       }
-    })
-    observer.observe(section.current)
-    return () => observer.disconnect()
-  }, [])
+    });
+    observer.observe(section.current);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
@@ -27,7 +27,9 @@ export function GoldenAnniversaryClosing({ statement }: { statement?: string }) 
       aria-labelledby="closing-title"
       className="relative mx-auto mt-16 max-w-[46rem] border-t border-[#a87f43] py-10 text-center sm:py-14"
     >
-      <div className={`mx-auto max-w-md border border-[#c39a58] bg-[#211b19] p-2 ${inView ? "animate-glint" : ""}`}>
+      <div
+        className={`mx-auto max-w-md border border-[#c39a58] bg-[#211b19] p-2 ${inView ? "animate-glint" : ""}`}
+      >
         {closingImage.src && !imageFailed ? (
           <img
             src={closingImage.src}
@@ -38,7 +40,9 @@ export function GoldenAnniversaryClosing({ statement }: { statement?: string }) 
           />
         ) : (
           <div className="grid aspect-[3/2] place-items-center border border-[#a87f43]/50 px-3 font-prose text-sm text-[#f3d6a5] italic">
-            <p>{imageFailed ? "Photograph unavailable" : "Golden anniversary photograph placeholder"}</p>
+            <p>
+              {imageFailed ? "Photograph unavailable" : "Golden anniversary photograph placeholder"}
+            </p>
           </div>
         )}
       </div>
@@ -63,5 +67,5 @@ export function GoldenAnniversaryClosing({ statement }: { statement?: string }) 
         </Link>
       </div>
     </section>
-  )
+  );
 }
