@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
