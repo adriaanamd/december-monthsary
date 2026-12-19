@@ -7,6 +7,7 @@ import { PoetryCollection } from "./features/poems/PoetryCollection"
 import { PoemPage } from "./features/poems/PoemPage"
 import { poem01 } from "./content/poems/poem01"
 import { poem02 } from "./content/poems/poem02"
+import { poem06 } from "./content/poems/poem06"
 import { UnlockProvider } from "./unlock"
 
 function renderRoute(path: string, route: ReactNode) {
@@ -38,6 +39,14 @@ describe("story pages", () => {
     )
     vi.stubGlobal(
       "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    vi.stubGlobal(
+      "IntersectionObserver",
       class {
         observe() {}
         unobserve() {}
@@ -81,5 +90,13 @@ describe("story pages", () => {
     expect(screen.getByTestId("poem-content")).toHaveTextContent("Poem forthcoming.")
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(poem01.themeTitle)
     expect(screen.getByTestId("next-poem")).toHaveAttribute("href", poem02.slug)
+  })
+
+  it("includes the anniversary closing with its fallback photograph", () => {
+    renderRoute("/poems/06", <PoemPage poem={poem06} />)
+
+    expect(screen.getByRole("heading", { name: poem06.closingStatement! })).toBeInTheDocument()
+    expect(screen.getByText("Golden anniversary photograph placeholder")).toBeInTheDocument()
+    expect(screen.getByText("December 19, 2026")).toBeInTheDocument()
   })
 })
