@@ -1,32 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { closingImage, heroImage } from './content/images'
 import { poems } from './content/poems'
 import type { Poem } from './content/poems/types'
 import { ChapterMotif } from './ornaments'
-
-const themes = {
-  memory: { base: '#2b1921', surface: '#442b31', ink: '#fff0e4', accent: '#e7b48d', edge: '#a07965', pattern: 'radial-gradient(ellipse at 50% 10%,#55343a,transparent 75%)' },
-  longing: { base: '#291917', surface: '#3e2922', ink: '#fff1dc', accent: '#edc88f', edge: '#aa8056', pattern: 'repeating-linear-gradient(90deg,transparent 0 9.8%,#d9ae7720 10%,transparent 10.2% 20%),radial-gradient(ellipse at top,#58382c,transparent 70%)' },
-  love: { base: '#f5e4e4', surface: '#f9ece9', ink: '#472737', accent: '#783d57', edge: '#a47182', pattern: 'radial-gradient(ellipse at 50% 10%,#fff9ed,#efdcde 78%)' },
-  marriage: { base: '#fbf3e2', surface: '#fff8e9', ink: '#433222', accent: '#795524', edge: '#ae8950', pattern: 'radial-gradient(ellipse at 50% 15%,#fffdf6,#f1e4cd 86%)' },
-  time: { base: '#e8d5b7', surface: '#f3e4ce', ink: '#413122', accent: '#734621', edge: '#936e48', pattern: 'repeating-linear-gradient(0deg,transparent 0 5px,#6d451e0d 6px 7px),linear-gradient(180deg,#e8d9c6,#e6c59c)' },
-  gold: { base: '#151217', surface: '#252019', ink: '#fff0d9', accent: '#edc37e', edge: '#ac8750', pattern: 'radial-gradient(ellipse at top,#382c21,transparent 70%)' },
-}
-
-function themeStyle(theme: Poem['theme']) {
-  const { base, surface, ink, accent, edge, pattern } = themes[theme]
-  return { '--paper-base': base, '--paper-surface': surface, '--paper-ink': ink, '--paper-accent': accent, '--paper-edge': edge, '--paper-pattern': pattern } as CSSProperties
-}
+import { getPoemReadTime, getPoemThemeStyle, getPoemTitle } from './features/poems/poemPresentation'
 
 const label = 'text-sm font-medium tracking-[.045em]'
-const titleOf = (poem: Poem) => poem.title || poem.themeTitle
-const timeOf = (poem: Poem) => {
-  const words = poem.stanzas.flat().join(' ').trim().match(/\S+/g)?.length ?? 0
-  return words ? `${Math.ceil(words / 200)} min read` : 'Text forthcoming'
-}
-
 function PoemCard({ poem }: { poem: Poem }) {
   return <Link data-testid={`poem-card-${poem.id}`} to={poem.slug}
     className="group grid min-h-40 grid-cols-[2.5rem_minmax(0,1fr)_1.25rem] gap-x-3 border-t border-[#9d7972]/70 px-1 py-5 text-ivory hover:bg-[#38232c] sm:grid-cols-[3.25rem_minmax(0,1fr)_1.25rem] sm:gap-x-4 sm:px-2">
@@ -35,9 +16,9 @@ function PoemCard({ poem }: { poem: Poem }) {
       <ChapterMotif motif={poem.motif} className="ml-0.5 h-5 w-5 shrink-0" />
     </div>
     <div>
-      <h2 className="font-display text-4xl leading-[.95] font-medium">{titleOf(poem)}</h2>
+      <h2 className="font-display text-4xl leading-[.95] font-medium">{getPoemTitle(poem)}</h2>
       <p className="mt-2.5 font-prose text-sm leading-relaxed text-[#f1dacf]">{poem.description}</p>
-      <p className="mt-3 text-sm text-[#e7b89e]">{timeOf(poem)}</p>
+      <p className="mt-3 text-sm text-[#e7b89e]">{getPoemReadTime(poem)}</p>
     </div>
     <ArrowRight size={18} aria-hidden="true" className="mt-1 shrink-0 text-[#e7b89e] transition-transform group-hover:translate-x-1" />
   </Link>
@@ -92,7 +73,7 @@ function PoemHeader({ poem }: { poem: Poem }) {
     {poem.theme === 'memory' && <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cover bg-[50%_48%] opacity-15 [mask-image:linear-gradient(black,transparent)]" style={{ backgroundImage: `url(${heroImage.src})` }} />}
     <div className="mx-auto max-w-[46rem]">
       <p className={`flex items-center gap-2.5 text-(--paper-accent) ${label}`}><ChapterMotif motif={poem.motif} className="h-5 w-5 shrink-0" /> Chapter {poem.chapter}</p>
-      <h1 tabIndex={-1} className="mt-4 font-display text-[clamp(3rem,7.5vw,6rem)] leading-[.87] font-medium tracking-[-.035em] outline-none">{titleOf(poem)}</h1>
+      <h1 tabIndex={-1} className="mt-4 font-display text-[clamp(3rem,7.5vw,6rem)] leading-[.87] font-medium tracking-[-.035em] outline-none">{getPoemTitle(poem)}</h1>
       {poem.subtitle && <p className="mt-4 font-prose text-lg italic">{poem.subtitle}</p>}
       {poem.dedication && <p className="mt-4 font-signature text-4xl">{poem.dedication}</p>}
     </div>
@@ -108,8 +89,8 @@ function PoemNavigation({ poem }: { poem: Poem }) {
   const prev = poems[index - 1]
   const next = poems[index + 1]
   return <nav aria-label="Poem navigation" className="mx-auto mt-10 grid max-w-[46rem] grid-cols-1 gap-x-3 border-t border-(--paper-edge) pt-3 sm:grid-cols-2">
-    {prev && <Link data-testid="previous-poem" to={prev.slug} className="flex min-h-12 items-center gap-2.5 px-2 py-3 text-sm hover:bg-(--paper-surface)"><ArrowLeft size={17} className="shrink-0" aria-hidden="true" /> <span>{titleOf(prev)}</span></Link>}
-    {next && <Link data-testid="next-poem" to={next.slug} className="flex min-h-12 items-center justify-end gap-2.5 px-2 py-3 text-right text-sm hover:bg-(--paper-surface) sm:col-start-2"><span>{titleOf(next)}</span> <ArrowRight size={17} className="shrink-0" aria-hidden="true" /></Link>}
+    {prev && <Link data-testid="previous-poem" to={prev.slug} className="flex min-h-12 items-center gap-2.5 px-2 py-3 text-sm hover:bg-(--paper-surface)"><ArrowLeft size={17} className="shrink-0" aria-hidden="true" /> <span>{getPoemTitle(prev)}</span></Link>}
+    {next && <Link data-testid="next-poem" to={next.slug} className="flex min-h-12 items-center justify-end gap-2.5 px-2 py-3 text-right text-sm hover:bg-(--paper-surface) sm:col-start-2"><span>{getPoemTitle(next)}</span> <ArrowRight size={17} className="shrink-0" aria-hidden="true" /></Link>}
     <Link to="/poems" className="col-span-full mx-auto inline-flex min-h-12 items-center justify-center px-4 text-sm text-(--paper-accent) underline decoration-(--paper-edge) underline-offset-4">Return to the collection</Link>
   </nav>
 }
@@ -144,7 +125,7 @@ function GoldenAnniversaryClosing({ statement }: { statement?: string }) {
 }
 
 export function PoemPage({ poem }: { poem: Poem }) {
-  return <main id="main" tabIndex={-1} style={themeStyle(poem.theme)} className="min-h-svh bg-(--paper-base) pb-16 text-(--paper-ink) [background-image:var(--paper-pattern)]">
+  return <main id="main" tabIndex={-1} style={getPoemThemeStyle(poem.theme)} className="min-h-svh bg-(--paper-base) pb-16 text-(--paper-ink) [background-image:var(--paper-pattern)]">
     <ReadingProgress key={poem.id} />
     <div className="mx-auto max-w-6xl px-5 sm:px-10"><Link to="/poems" className="inline-flex min-h-12 items-center gap-2.5 text-sm text-(--paper-accent) hover:underline"><ArrowLeft size={17} aria-hidden="true" /> The Words Between Us</Link></div>
     <PoemHeader poem={poem} />
