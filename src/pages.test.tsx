@@ -1,27 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import type { ReactNode } from "react"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { MemoryRouter, Route, Routes } from "react-router"
-import Home from "./Home"
-import { PoetryCollection } from "./features/poems/PoetryCollection"
-import { PoemPage } from "./features/poems/PoemPage"
-import { poem01 } from "./content/poems/poem01"
-import { poem02 } from "./content/poems/poem02"
-import { poem06 } from "./content/poems/poem06"
-import { UnlockProvider } from "./unlock"
+import { RouterProvider } from "@tanstack/react-router"
+import { createStoryTestRouter } from "./test/storyRouter"
+import { poems } from "./content/poems"
 
-function renderRoute(path: string, route: ReactNode) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <UnlockProvider>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/poems" element={<PoetryCollection />} />
-          <Route path="/poems/:poemId" element={route} />
-        </Routes>
-      </UnlockProvider>
-    </MemoryRouter>,
-  )
+function renderRoute(path: string) {
+  return render(<RouterProvider router={createStoryTestRouter(path)} />)
 }
 
 describe("story pages", () => {
@@ -61,12 +45,12 @@ describe("story pages", () => {
     vi.unstubAllGlobals()
   })
 
-  it("opens the letter before offering the poetry collection", () => {
-    vi.useFakeTimers()
-    renderRoute("/", null)
+  it("opens the letter before offering the poetry collection", async () => {
+    renderRoute("/")
 
-    expect(screen.getByRole("heading", { name: /Six Monthsof Us/ })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: /Six Monthsof Us/ })).toBeInTheDocument()
     expect(screen.queryByTestId("letter-content")).not.toBeInTheDocument()
+    vi.useFakeTimers()
     fireEvent.click(screen.getByTestId("wax-seal"))
     act(() => vi.advanceTimersByTime(2450))
 
@@ -76,26 +60,29 @@ describe("story pages", () => {
     expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("true")
   })
 
-  it("shows all six provisional poem chapters", () => {
-    renderRoute("/poems", null)
+  it("shows all six provisional poem chapters", async () => {
+    localStorage.setItem("monthsary.scrollUnlocked.v1", "true")
+    renderRoute("/poems")
 
-    expect(screen.getByTestId("poetry-collection")).toBeInTheDocument()
+    expect(await screen.findByTestId("poetry-collection")).toBeInTheDocument()
     expect(screen.getAllByTestId(/poem-card-/)).toHaveLength(6)
-    expect(screen.getByTestId("poem-card-01")).toHaveAttribute("href", "/poems/01")
+    expect(screen.getByTestId("poem-card-01")).toHaveAttribute("href", poems[0].slug)
   })
 
-  it("shows poem text and chapter navigation", () => {
-    renderRoute("/poems/01", <PoemPage poem={poem01} />)
+  it("shows poem text and chapter navigation", async () => {
+    localStorage.setItem("monthsary.scrollUnlocked.v1", "true")
+    renderRoute("/poems/01")
 
-    expect(screen.getByTestId("poem-content")).toHaveTextContent("Poem forthcoming.")
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(poem01.themeTitle)
-    expect(screen.getByTestId("next-poem")).toHaveAttribute("href", poem02.slug)
+    expect(await screen.findByTestId("poem-content")).toHaveTextContent("Poem forthcoming.")
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(poems[0].themeTitle)
+    expect(screen.getByTestId("next-poem")).toHaveAttribute("href", poems[1].slug)
   })
 
-  it("includes the anniversary closing with its fallback photograph", () => {
-    renderRoute("/poems/06", <PoemPage poem={poem06} />)
+  it("includes the anniversary closing with its fallback photograph", async () => {
+    localStorage.setItem("monthsary.scrollUnlocked.v1", "true")
+    renderRoute("/poems/06")
 
-    expect(screen.getByRole("heading", { name: poem06.closingStatement! })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: poems[5].closingStatement! })).toBeInTheDocument()
     expect(screen.getByText("Golden anniversary photograph placeholder")).toBeInTheDocument()
     expect(screen.getByText("December 19, 2026")).toBeInTheDocument()
   })

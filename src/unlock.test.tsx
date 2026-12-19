@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { MemoryRouter, Route, Routes, useLocation } from "react-router"
-import { ProtectedRoute, UnlockProvider, useUnlock } from "./unlock"
+import { RouterProvider } from "@tanstack/react-router"
+import { createStoryTestRouter } from "./test/storyRouter"
+import { UnlockProvider, useUnlock } from "./unlock"
 
 function UnlockControls() {
   const { phase, open, reset } = useUnlock()
@@ -12,17 +13,6 @@ function UnlockControls() {
       <button onClick={open}>Open</button>
       <button onClick={reset}>Reset</button>
     </>
-  )
-}
-
-function CurrentLocation() {
-  const location = useLocation()
-  const lockedRedirect = Boolean(location.state?.lockedRedirect)
-
-  return (
-    <output aria-label="current route">
-      {location.pathname}{location.hash}:{lockedRedirect ? "locked" : ""}
-    </output>
   )
 }
 
@@ -76,37 +66,16 @@ describe("unlock experience", () => {
     view.unmount()
   })
 
-  it("redirects locked poem visits to the letter", () => {
-    render(
-      <MemoryRouter initialEntries={["/poems"]}>
-        <UnlockProvider>
-          <Routes>
-            <Route path="/" element={<CurrentLocation />} />
-            <Route element={<ProtectedRoute />}>
-              <Route path="/poems" element={<p>Poems</p>} />
-            </Route>
-          </Routes>
-        </UnlockProvider>
-      </MemoryRouter>,
-    )
+  it("redirects locked poem visits to the letter", async () => {
+    render(<RouterProvider router={createStoryTestRouter("/poems")} />)
 
-    expect(screen.getByLabelText("current route")).toHaveTextContent("/#letter:locked")
+    expect(await screen.findByText("Every story has a beginning. Open the letter first.")).toBeInTheDocument()
   })
 
-  it("allows direct poem visits when access was already saved", () => {
+  it("allows direct poem visits when access was already saved", async () => {
     localStorage.setItem("monthsary.scrollUnlocked.v1", "true")
-    render(
-      <MemoryRouter initialEntries={["/poems"]}>
-        <UnlockProvider>
-          <Routes>
-            <Route element={<ProtectedRoute />}>
-              <Route path="/poems" element={<p>Poems</p>} />
-            </Route>
-          </Routes>
-        </UnlockProvider>
-      </MemoryRouter>,
-    )
+    render(<RouterProvider router={createStoryTestRouter("/poems")} />)
 
-    expect(screen.getByText("Poems")).toBeInTheDocument()
+    expect(await screen.findByTestId("poetry-collection")).toBeInTheDocument()
   })
 })

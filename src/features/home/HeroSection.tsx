@@ -1,6 +1,6 @@
 import { useRef, useState } from "react"
 import { ArrowDown } from "lucide-react"
-import { Link } from "react-router"
+import { Link } from "@tanstack/react-router"
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { heroImage } from "../../content/images"
 
@@ -67,7 +67,8 @@ export function HeroSection() {
           Half a year, and still only the beginning.
         </p>
         <Link
-          to="/#letter"
+          to="/"
+          hash="letter"
           className="group mt-5 inline-flex min-h-12 items-center gap-8 border-b border-[#eac291]/70 pr-1 text-sm font-medium text-[#fff0d7] hover:border-ivory hover:text-white sm:mt-7"
         >
           Read the letter <ArrowDown size={17} aria-hidden="true" className="transition-transform group-hover:translate-y-1" />

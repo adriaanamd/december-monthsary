@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Link } from "react-router"
+import { Link } from "@tanstack/react-router"
 import { closingImage } from "../../content/images"
 
 const label = "text-sm font-medium tracking-[.045em]"

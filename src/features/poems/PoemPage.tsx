@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react"
-import { Link } from "react-router"
+import { Link } from "@tanstack/react-router"
 import type { Poem } from "../../content/poems/types"
 import { GoldenAnniversaryClosing } from "./GoldenAnniversaryClosing"
 import { PoemHeader } from "./PoemHeader"

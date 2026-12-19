@@ -1,6 +1,6 @@
 import { useId, useRef } from 'react'
 import { LockKeyhole, X } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { useUnlock } from './unlock'
 
 export function ResetExperienceDialog({ reseal = false }: { reseal?: boolean }) {
@@ -14,7 +14,12 @@ export function ResetExperienceDialog({ reseal = false }: { reseal?: boolean }) 
   function confirm() {
     dialog.current?.close()
     reset()
-    navigate(reseal ? '/#letter' : '/', { replace: true, state: reseal ? { resealed: true } : null })
+    navigate({
+      to: "/",
+      hash: reseal ? "letter" : undefined,
+      replace: true,
+      state: reseal ? { resealed: true } : undefined,
+    })
   }
 
   return <>

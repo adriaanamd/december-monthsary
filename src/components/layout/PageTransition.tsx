@@ -1,10 +1,9 @@
 import { useEffect, useRef } from "react"
 import { motion, useReducedMotion } from "motion/react"
-import { Outlet, useLocation } from "react-router"
-import { poems } from "../../content/poems"
+import { Outlet, useRouterState } from "@tanstack/react-router"
 
 export function PageTransition() {
-  const location = useLocation()
+  const location = useRouterState({ select: (state) => state.location })
   const reduced = useReducedMotion()
   const lastPath = useRef<string | undefined>(undefined)
 
@@ -12,37 +11,24 @@ export function PageTransition() {
     const changedPage = lastPath.current !== location.pathname
     const initial = lastPath.current === undefined
     lastPath.current = location.pathname
-    const poem = poems.find((chapter) => chapter.slug === location.pathname)
-    const title = poem
-      ? poem.title || poem.themeTitle
-      : location.pathname === "/poems"
-        ? "The Words Between Us"
-        : ""
-
-    document.title = title
-      ? `${title} · Six Months of Us`
-      : location.pathname === "/"
-        ? "Six Months of Us"
-        : "Page not found · Six Months of Us"
 
     if (location.hash === "#letter") {
-      const seal = location.state?.resealed
-        ? document.querySelector<HTMLElement>('[data-testid="wax-seal"]')
-        : null
+      const state = location.state as { lockedRedirect?: boolean; resealed?: boolean }
+      const seal = state.resealed ? document.querySelector<HTMLElement>('[data-testid="wax-seal"]') : null
       const target = seal ?? document.getElementById("letter-heading")
       target?.focus({ preventScroll: true })
       const noMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       if (seal) seal.scrollIntoView({ block: "center", behavior: "instant" })
       else {
         document.getElementById("letter")?.scrollIntoView({
-          behavior: !initial && !changedPage && !location.state?.lockedRedirect && !noMotion ? "smooth" : "instant",
+          behavior: !initial && !changedPage && !state.lockedRedirect && !noMotion ? "smooth" : "instant",
         })
       }
     } else {
       window.scrollTo({ top: 0, behavior: "instant" })
       if (!initial) document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true })
     }
-  }, [location.key, location.pathname, location.hash, location.state])
+  }, [location.hash, location.pathname, location.state.key, location.state.lockedRedirect, location.state.resealed])
 
   return (
     <motion.div

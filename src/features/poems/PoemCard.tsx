@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react"
-import { Link } from "react-router"
+import { Link } from "@tanstack/react-router"
 import type { Poem } from "../../content/poems/types"
 import { ChapterMotif } from "../../ornaments"
 import { getPoemReadTime, getPoemTitle } from "./poemPresentation"
@@ -8,7 +8,8 @@ export function PoemCard({ poem }: { poem: Poem }) {
   return (
     <Link
       data-testid={`poem-card-${poem.id}`}
-      to={poem.slug}
+      to="/poems/$poemId"
+      params={{ poemId: poem.id }}
       className="group grid min-h-40 grid-cols-[2.5rem_minmax(0,1fr)_1.25rem] gap-x-3 border-t border-[#9d7972]/70 px-1 py-5 text-ivory hover:bg-[#38232c] sm:grid-cols-[3.25rem_minmax(0,1fr)_1.25rem] sm:gap-x-4 sm:px-2"
     >
       <div className="flex flex-col items-start gap-2 text-[#e7b89e]">

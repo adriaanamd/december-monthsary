@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react"
-import { Link } from "react-router"
+import { Link } from "@tanstack/react-router"
 import { poems } from "../../content/poems"
 import type { Poem } from "../../content/poems/types"
 import { getPoemTitle } from "./poemPresentation"
@@ -17,7 +17,8 @@ export function PoemNavigation({ poem }: { poem: Poem }) {
       {previous && (
         <Link
           data-testid="previous-poem"
-          to={previous.slug}
+          to="/poems/$poemId"
+          params={{ poemId: previous.id }}
           className="flex min-h-12 items-center gap-2.5 px-2 py-3 text-sm hover:bg-(--paper-surface)"
         >
           <ArrowLeft size={17} className="shrink-0" aria-hidden="true" />
@@ -27,7 +28,8 @@ export function PoemNavigation({ poem }: { poem: Poem }) {
       {next && (
         <Link
           data-testid="next-poem"
-          to={next.slug}
+          to="/poems/$poemId"
+          params={{ poemId: next.id }}
           className="flex min-h-12 items-center justify-end gap-2.5 px-2 py-3 text-right text-sm hover:bg-(--paper-surface) sm:col-start-2"
         >
           <span>{getPoemTitle(next)}</span>

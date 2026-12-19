@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
-import { useLocation } from "react-router"
+import { useRouterState } from "@tanstack/react-router"
 
 export function ReadingProgress() {
-  const { pathname } = useLocation()
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { ArrowRight, LockKeyhole } from "lucide-react"
-import { Link, useLocation } from "react-router"
+import { Link, useRouterState } from "@tanstack/react-router"
 import { Flourish } from "../../ornaments"
 import { ResetExperienceDialog } from "../../ResetExperienceDialog"
 import { useUnlock } from "../../unlock"
@@ -78,7 +78,7 @@ function ParchmentScroll() {
 }
 
 export function LetterSection() {
-  const location = useLocation()
+  const locationState = useRouterState({ select: (state) => state.location.state })
   return (
     <section
       data-testid="scroll-section"
@@ -96,7 +96,7 @@ export function LetterSection() {
         There are things a photograph <em className="text-[#efbd9c]">cannot say.</em>
       </h2>
       <p className="mx-auto mt-5 font-prose text-base text-[#f1d8d0] italic">Some words were meant for you alone.</p>
-      {location.state?.lockedRedirect && (
+      {locationState?.lockedRedirect && (
         <p role="status" className="mx-auto mt-6 max-w-sm border border-gold/50 bg-midnight px-4 py-3 text-sm text-ivory">
           Every story has a beginning. Open the letter first.
         </p>
