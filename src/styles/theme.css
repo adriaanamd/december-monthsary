@@ -1,0 +1,19 @@
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-prose: "Lora", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-signature: "Pinyon Script", cursive;
+  --color-wine: #542b38;
+  --color-midnight: #291820;
+  --color-gold: #c5a46d;
+  --color-ivory: #f8f0e3;
+  --color-parchment: #ead7b0;
+  --color-sepia: #62452f;
+  --color-rose: #b88b95;
+  --color-obsidian: #151217;
+  --animate-unroll: unroll 2.45s cubic-bezier(.4,0,.2,1) both;
+  --animate-seal-break: seal-break .85s ease-in both;
+  --animate-ribbon-loosen: ribbon-loosen 1.05s .2s ease-in-out both;
+  --animate-ink: ink 2.45s ease both;
+  --animate-glint: glint 3s ease-out both;
+}
