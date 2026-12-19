@@ -18,9 +18,9 @@ corepack pnpm@10.34.3 build
 corepack pnpm@10.34.3 preview
 ```
 
-## Quality checks
+## Project checks
 
-Run the same checks used by the GitHub Actions quality workflow:
+Run the local formatting, test, type, and production build checks:
 
 ```sh
 corepack pnpm@10.34.3 format:check
