@@ -31,7 +31,13 @@ describe("unlock experience", () => {
     localStorage.clear()
     vi.stubGlobal(
       "matchMedia",
-      vi.fn().mockReturnValue({ matches: true, addListener: vi.fn(), removeListener: vi.fn() }),
+      vi.fn().mockReturnValue({
+        matches: true,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
     )
   })
 
