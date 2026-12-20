@@ -39,10 +39,10 @@ export function ReadingProgress() {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={progress}
-      className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[3px]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-40 h-1 bg-(--paper-edge)/25"
     >
       <div
-        className="h-full origin-left bg-(--paper-accent)"
+        className="h-full origin-left bg-(--paper-accent) transition-transform duration-150 ease-out"
         style={{ transform: `scaleX(${progress / 100})` }}
       />
     </div>

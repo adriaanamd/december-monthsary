@@ -10,26 +10,35 @@ export function PoemCard({ poem }: { poem: Poem }) {
       data-testid={`poem-card-${poem.id}`}
       to="/poems/$poemId"
       params={{ poemId: poem.id }}
-      className="group grid min-h-40 grid-cols-[2.5rem_minmax(0,1fr)_1.25rem] gap-x-3 border-t border-[#9d7972]/70 px-1 py-5 text-ivory hover:bg-[#38232c] sm:grid-cols-[3.25rem_minmax(0,1fr)_1.25rem] sm:gap-x-4 sm:px-2"
+      className="group flex min-h-44 flex-col justify-between rounded-[22px] border border-clay/35 bg-moss-dark/70 p-6 text-sand shadow-[0_14px_30px_-16px_rgba(14,16,10,0.75)] transition-all duration-300 hover:-translate-y-0.5 hover:border-ochre/70 hover:bg-moss-dark"
     >
-      <div className="flex flex-col items-start gap-2 text-[#e7b89e]">
-        <span aria-label={`Chapter ${poem.chapter}`} className="font-display text-3xl leading-none">
-          {poem.chapter}
-        </span>
-        <ChapterMotif motif={poem.motif} className="ml-0.5 h-5 w-5 shrink-0" />
+      <div className="flex items-start justify-between gap-4">
+        <div className="inline-flex items-center gap-2.5 rounded-full border border-ochre/35 bg-moss-deep/80 px-3.5 py-1.5 text-oat">
+          <ChapterMotif motif={poem.motif} className="h-4 w-4 shrink-0 text-terracotta" />
+          <span
+            aria-label={`Chapter ${poem.chapter}`}
+            className="font-display text-lg leading-none"
+          >
+            {poem.chapter}
+          </span>
+        </div>
+        <ArrowRight
+          size={18}
+          aria-hidden="true"
+          className="mt-1 shrink-0 text-oat/80 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-sand"
+        />
       </div>
-      <div>
-        <h2 className="font-display text-4xl leading-[.95] font-medium">{getPoemTitle(poem)}</h2>
-        <p className="mt-2.5 font-prose text-sm leading-relaxed text-[#f1dacf]">
-          {poem.description}
-        </p>
-        <p className="mt-3 text-sm text-[#e7b89e]">{getPoemReadTime(poem)}</p>
+
+      <div className="mt-5">
+        <h2 className="font-display text-3xl leading-[1.02] font-normal tracking-[-0.015em] text-sand sm:text-[2.1rem]">
+          {getPoemTitle(poem)}
+        </h2>
+        <p className="mt-2.5 font-prose text-sm leading-relaxed text-oat/95">{poem.description}</p>
       </div>
-      <ArrowRight
-        size={18}
-        aria-hidden="true"
-        className="mt-1 shrink-0 text-[#e7b89e] transition-transform group-hover:translate-x-1"
-      />
+
+      <p className="mt-5 text-xs font-medium tracking-[0.06em] text-[#e5a67b] uppercase">
+        {getPoemReadTime(poem)}
+      </p>
     </Link>
   );
 }
