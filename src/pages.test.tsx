@@ -50,6 +50,8 @@ describe("story pages", () => {
 
     expect(await screen.findByRole("heading", { name: /Six Monthsof Us/ })).toBeInTheDocument();
     expect(screen.queryByTestId("letter-content")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("unlock-poems-button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /poems|words/i })).not.toBeInTheDocument();
     vi.useFakeTimers();
     fireEvent.click(screen.getByTestId("wax-seal"));
     act(() => vi.advanceTimersByTime(2450));
@@ -58,6 +60,14 @@ describe("story pages", () => {
     expect(screen.getByTestId("letter-content")).toHaveTextContent("Adriaan");
     expect(screen.getByTestId("unlock-poems-button")).toHaveAttribute("href", "/poems");
     expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("true");
+
+    fireEvent.click(screen.getByTestId("reseal-letter"));
+    fireEvent.click(screen.getByRole("button", { name: "Reseal and lock poems" }));
+    expect(screen.getByText("Resealing the letter…")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1800));
+    expect(screen.queryByTestId("letter-content")).not.toBeInTheDocument();
+    expect(screen.getByTestId("wax-seal")).toBeInTheDocument();
+    expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("false");
   });
 
   it("shows all six provisional poem chapters", async () => {

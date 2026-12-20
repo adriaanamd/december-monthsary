@@ -5,12 +5,13 @@ import { createStoryTestRouter } from "./test/storyRouter";
 import { UnlockProvider, useUnlock } from "./unlock";
 
 function UnlockControls() {
-  const { phase, open, reset } = useUnlock();
+  const { phase, open, reseal, reset } = useUnlock();
 
   return (
     <>
       <output aria-label="unlock phase">{phase}</output>
       <button onClick={open}>Open</button>
+      <button onClick={reseal}>Reseal</button>
       <button onClick={reset}>Reset</button>
     </>
   );
@@ -97,6 +98,36 @@ describe("unlock experience", () => {
     expect(screen.getByLabelText("unlock phase")).toHaveTextContent("locked");
     expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("false");
     view.unmount();
+  });
+
+  it("plays the reseal animation before returning to locked", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockReturnValue({
+        matches: false,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
+    );
+    localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    render(
+      <UnlockProvider>
+        <UnlockControls />
+      </UnlockProvider>,
+    );
+    vi.useFakeTimers();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reseal" }));
+
+    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("closing");
+    expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("false");
+    act(() => vi.advanceTimersByTime(1799));
+    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("closing");
+
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByLabelText("unlock phase")).toHaveTextContent("locked");
   });
 
   it("redirects locked poem visits to the letter", async () => {

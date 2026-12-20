@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
-type Phase = "loading" | "locked" | "opening" | "unlocked";
+type Phase = "loading" | "locked" | "opening" | "unlocked" | "closing";
 const key = "monthsary.scrollUnlocked.v1";
 const UnlockContext = createContext({
   phase: "loading" as Phase,
   open: () => {},
+  reseal: () => {},
   reset: () => {},
 });
 
@@ -56,13 +57,33 @@ export function UnlockProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  function reseal() {
+    if (current.current !== "unlocked") return;
+    saveUnlock(false);
+    const complete = () => {
+      if (current.current !== "closing") return;
+      current.current = "locked";
+      setPhase("locked");
+    };
+    current.current = "closing";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) complete();
+    else {
+      setPhase("closing");
+      timer.current = window.setTimeout(complete, 1800);
+    }
+  }
+
   function reset() {
     window.clearTimeout(timer.current);
     current.current = "locked";
     setPhase("locked");
     saveUnlock(false);
   }
-  return <UnlockContext.Provider value={{ phase, open, reset }}>{children}</UnlockContext.Provider>;
+  return (
+    <UnlockContext.Provider value={{ phase, open, reseal, reset }}>
+      {children}
+    </UnlockContext.Provider>
+  );
 }
 
 export const useUnlock = () => useContext(UnlockContext);
