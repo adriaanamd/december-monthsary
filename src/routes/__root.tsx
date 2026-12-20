@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { AppFooter } from "../components/layout/AppFooter";
 import { NotFoundPage } from "../components/layout/NotFoundPage";
 import { PageTransition } from "../components/layout/PageTransition";
@@ -12,7 +12,7 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "robots", content: "noindex, nofollow" },
-      { name: "theme-color", content: "#291820" },
+      { name: "theme-color", content: "#1e2319" },
       { title: "Six Months of Us" },
     ],
     links: [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }],
@@ -27,7 +27,7 @@ function RootComponent() {
       <UnlockProvider>
         <a
           href="#main"
-          className="fixed top-2 left-2 z-50 -translate-y-[160%] bg-ivory px-4 py-3 text-sm font-semibold text-midnight focus:translate-y-0"
+          className="fixed top-3 left-3 z-50 -translate-y-[180%] rounded-full bg-sand px-5 py-2.5 text-sm font-semibold text-moss-deep shadow-lg transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>
