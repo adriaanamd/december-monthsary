@@ -44,4 +44,4 @@ The letter unlock is stored in browser local storage under `monthsary.scrollUnlo
 
 ## Deployment
 
-The Vite config uses Nitro, and `vercel.json` enables TanStack Start framework detection on Vercel. Vercel builds the server-rendered app; it should not be deployed as a static `index.html` rewrite. The default Nitro build can also run on Node with `node .output/server/index.mjs`.
+The Vite config uses Nitro, and `netlify.toml` configures Netlify builds with `NITRO_PRESET=netlify` (`pnpm build`, publishing `dist/` alongside the generated `.netlify/v1/functions/` server handler). It builds a server-rendered app and should not be deployed as a static `index.html` rewrite. The default Nitro build can also run on Node with `node .output/server/index.mjs`.
