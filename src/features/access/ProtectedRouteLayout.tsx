@@ -3,11 +3,11 @@ import { Outlet, useNavigate } from "@tanstack/react-router";
 import { useUnlock } from "../../unlock";
 
 export function ProtectedRouteLayout() {
-  const { phase } = useUnlock();
+  const { phase, poemsUnlocked } = useUnlock();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (phase === "locked") {
+    if (phase !== "loading" && !poemsUnlocked) {
       navigate({
         to: "/",
         hash: "letter",
@@ -15,9 +15,9 @@ export function ProtectedRouteLayout() {
         state: { lockedRedirect: true },
       });
     }
-  }, [phase, navigate]);
+  }, [phase, poemsUnlocked, navigate]);
 
-  if (phase !== "unlocked") {
+  if (phase !== "unlocked" || !poemsUnlocked) {
     return (
       <main
         id="main"

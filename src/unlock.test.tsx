@@ -5,12 +5,17 @@ import { createStoryTestRouter } from "./test/storyRouter";
 import { UnlockProvider, useUnlock } from "./unlock";
 
 function UnlockControls() {
-  const { phase, open, reseal, reset } = useUnlock();
+  const { phase, poemsUnlocked, letterPage, open, reseal, reset, setLetterPage, unlockPoems } =
+    useUnlock();
 
   return (
     <>
       <output aria-label="unlock phase">{phase}</output>
+      <output aria-label="poems unlocked">{String(poemsUnlocked)}</output>
+      <output aria-label="letter page">{letterPage}</output>
       <button onClick={open}>Open</button>
+      <button onClick={() => setLetterPage(5)}>Last Page</button>
+      <button onClick={unlockPoems}>Reach End</button>
       <button onClick={reseal}>Reseal</button>
       <button onClick={reset}>Reset</button>
     </>
@@ -38,7 +43,7 @@ describe("unlock experience", () => {
     vi.unstubAllGlobals();
   });
 
-  it("opens immediately for reduced motion and persists access", () => {
+  it("opens immediately for reduced motion without unlocking poems until the end is reached", () => {
     render(
       <UnlockProvider>
         <UnlockControls />
@@ -46,13 +51,22 @@ describe("unlock experience", () => {
     );
 
     expect(screen.getByLabelText("unlock phase")).toHaveTextContent("locked");
+    expect(screen.getByLabelText("poems unlocked")).toHaveTextContent("false");
+
     fireEvent.click(screen.getByRole("button", { name: "Open" }));
 
     expect(screen.getByLabelText("unlock phase")).toHaveTextContent("unlocked");
+    expect(screen.getByLabelText("poems unlocked")).toHaveTextContent("false");
     expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("true");
+    expect(localStorage.getItem("monthsary.poemsUnlocked.v1")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reach End" }));
+
+    expect(screen.getByLabelText("poems unlocked")).toHaveTextContent("true");
+    expect(localStorage.getItem("monthsary.poemsUnlocked.v1")).toBe("true");
   });
 
-  it("waits for the seal opening animation before granting access", () => {
+  it("waits for the seal opening animation before opening the scroll", () => {
     vi.stubGlobal(
       "matchMedia",
       vi.fn().mockReturnValue({
@@ -81,11 +95,14 @@ describe("unlock experience", () => {
     act(() => vi.advanceTimersByTime(1));
 
     expect(screen.getByLabelText("unlock phase")).toHaveTextContent("unlocked");
+    expect(screen.getByLabelText("poems unlocked")).toHaveTextContent("false");
     expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("true");
   });
 
-  it("restores saved access and clears it on reset", () => {
+  it("restores saved access and clears both scroll and poem access on reset", () => {
     localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    localStorage.setItem("monthsary.poemsUnlocked.v1", "true");
+    localStorage.setItem("monthsary.letterPage.v1", "5");
     const view = render(
       <UnlockProvider>
         <UnlockControls />
@@ -93,14 +110,20 @@ describe("unlock experience", () => {
     );
 
     expect(screen.getByLabelText("unlock phase")).toHaveTextContent("unlocked");
+    expect(screen.getByLabelText("poems unlocked")).toHaveTextContent("true");
+    expect(screen.getByLabelText("letter page")).toHaveTextContent("5");
+
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
 
     expect(screen.getByLabelText("unlock phase")).toHaveTextContent("locked");
+    expect(screen.getByLabelText("poems unlocked")).toHaveTextContent("false");
+    expect(screen.getByLabelText("letter page")).toHaveTextContent("0");
     expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("false");
+    expect(localStorage.getItem("monthsary.poemsUnlocked.v1")).toBe("false");
     view.unmount();
   });
 
-  it("plays the reseal animation before returning to locked", () => {
+  it("plays the reseal animation before returning to locked and locks poems again", () => {
     vi.stubGlobal(
       "matchMedia",
       vi.fn().mockReturnValue({
@@ -112,6 +135,8 @@ describe("unlock experience", () => {
       }),
     );
     localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    localStorage.setItem("monthsary.poemsUnlocked.v1", "true");
+    localStorage.setItem("monthsary.letterPage.v1", "5");
     render(
       <UnlockProvider>
         <UnlockControls />
@@ -122,15 +147,18 @@ describe("unlock experience", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reseal" }));
 
     expect(screen.getByLabelText("unlock phase")).toHaveTextContent("closing");
+    expect(screen.getByLabelText("poems unlocked")).toHaveTextContent("false");
     expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("false");
+    expect(localStorage.getItem("monthsary.poemsUnlocked.v1")).toBe("false");
     act(() => vi.advanceTimersByTime(1799));
     expect(screen.getByLabelText("unlock phase")).toHaveTextContent("closing");
 
     act(() => vi.advanceTimersByTime(1));
     expect(screen.getByLabelText("unlock phase")).toHaveTextContent("locked");
+    expect(screen.getByLabelText("letter page")).toHaveTextContent("0");
   });
 
-  it("redirects locked poem visits to the letter", async () => {
+  it("redirects locked poem visits to the letter when sealed", async () => {
     render(<RouterProvider router={createStoryTestRouter("/poems")} />);
 
     expect(
@@ -138,8 +166,18 @@ describe("unlock experience", () => {
     ).toBeInTheDocument();
   });
 
-  it("allows direct poem visits when access was already saved", async () => {
+  it("redirects poem visits when the letter is open but not finished", async () => {
     localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    render(<RouterProvider router={createStoryTestRouter("/poems")} />);
+
+    expect(
+      await screen.findByText("Finish reading the letter to the very end first."),
+    ).toBeInTheDocument();
+  });
+
+  it("allows direct poem visits when the letter end was already reached", async () => {
+    localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    localStorage.setItem("monthsary.poemsUnlocked.v1", "true");
     render(<RouterProvider router={createStoryTestRouter("/poems")} />);
 
     expect(await screen.findByTestId("poetry-collection")).toBeInTheDocument();

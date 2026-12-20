@@ -61,7 +61,8 @@ export function ResetExperienceDialog({ reseal = false }: { reseal?: boolean }) 
             {reseal ? "Reseal the letter?" : "Return to the beginning?"}
           </h2>
           <p id={`${id}-detail`} className="mt-3 font-prose text-base leading-relaxed text-oat">
-            The letter will be sealed again and the poems will stay locked until you reopen it.
+            The letter will be sealed again and the poems will stay locked until you read it to the
+            end again.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <button

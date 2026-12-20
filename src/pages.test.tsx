@@ -2,15 +2,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { RouterProvider } from "@tanstack/react-router";
 import { createStoryTestRouter } from "./test/storyRouter";
+import { letter } from "./content/letter";
 import { poems } from "./content/poems";
 
 function renderRoute(path: string) {
   return render(<RouterProvider router={createStoryTestRouter(path)} />);
 }
 
+function unlockEverything() {
+  localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+  localStorage.setItem("monthsary.poemsUnlocked.v1", "true");
+}
+
 describe("story pages", () => {
+  let intersectionCallback: IntersectionObserverCallback | null = null;
+  let observedTarget: Element | null = null;
+
   beforeEach(() => {
     localStorage.clear();
+    intersectionCallback = null;
+    observedTarget = null;
     vi.stubGlobal(
       "matchMedia",
       vi.fn().mockReturnValue({
@@ -32,7 +43,12 @@ describe("story pages", () => {
     vi.stubGlobal(
       "IntersectionObserver",
       class {
-        observe() {}
+        constructor(callback: IntersectionObserverCallback) {
+          intersectionCallback = callback;
+        }
+        observe(target: Element) {
+          observedTarget = target;
+        }
         unobserve() {}
         disconnect() {}
       },
@@ -45,21 +61,56 @@ describe("story pages", () => {
     vi.unstubAllGlobals();
   });
 
-  it("opens the letter before offering the poetry collection", async () => {
+  it("opens the multipage letter and only unlocks poems at the end of the last page", async () => {
     renderRoute("/");
 
     expect(await screen.findByRole("heading", { name: /Six Monthsof Us/ })).toBeInTheDocument();
     expect(screen.queryByTestId("letter-content")).not.toBeInTheDocument();
     expect(screen.queryByTestId("unlock-poems-button")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /poems|words/i })).not.toBeInTheDocument();
+
     vi.useFakeTimers();
     fireEvent.click(screen.getByTestId("wax-seal"));
     act(() => vi.advanceTimersByTime(2450));
 
     expect(screen.getByTestId("letter-content")).toBeInTheDocument();
-    expect(screen.getByTestId("letter-content")).toHaveTextContent("Adriaan");
-    expect(screen.getByTestId("unlock-poems-button")).toHaveAttribute("href", "/poems");
+    expect(screen.getByTestId("letter-page-indicator")).toHaveTextContent("Page I · 1 of 6");
+    expect(screen.getByTestId("letter-content")).toHaveTextContent(
+      "Hellooooo pooooo my madameeeeeee!!!",
+    );
+    expect(screen.queryByTestId("unlock-poems-button")).not.toBeInTheDocument();
+    expect(screen.getByTestId("letter-progress-hint")).toBeInTheDocument();
     expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("true");
+    expect(localStorage.getItem("monthsary.poemsUnlocked.v1")).toBeNull();
+
+    for (let page = 1; page < letter.pages.length; page++) {
+      fireEvent.click(screen.getByTestId("letter-next-page"));
+      expect(screen.getByTestId("letter-page-indicator")).toHaveTextContent(
+        `${letter.pages[page].label} · ${page + 1} of ${letter.pages.length}`,
+      );
+      expect(screen.queryByTestId("unlock-poems-button")).not.toBeInTheDocument();
+    }
+
+    expect(screen.getByTestId("letter-content")).toHaveTextContent("Adriaan");
+    expect(screen.getByTestId("letter-content")).toHaveTextContent(letter.signoff);
+    expect(screen.getByTestId("letter-end-sentinel")).toBeInTheDocument();
+    expect(screen.queryByTestId("unlock-poems-button")).not.toBeInTheDocument();
+    expect(observedTarget).toBe(screen.getByTestId("letter-end-sentinel"));
+
+    act(() => {
+      intersectionCallback?.(
+        [
+          {
+            isIntersecting: true,
+            target: observedTarget!,
+          } as IntersectionObserverEntry,
+        ],
+        {} as IntersectionObserver,
+      );
+    });
+
+    expect(screen.getByTestId("unlock-poems-button")).toHaveAttribute("href", "/poems");
+    expect(localStorage.getItem("monthsary.poemsUnlocked.v1")).toBe("true");
 
     fireEvent.click(screen.getByTestId("reseal-letter"));
     fireEvent.click(screen.getByRole("button", { name: "Reseal and lock poems" }));
@@ -68,10 +119,11 @@ describe("story pages", () => {
     expect(screen.queryByTestId("letter-content")).not.toBeInTheDocument();
     expect(screen.getByTestId("wax-seal")).toBeInTheDocument();
     expect(localStorage.getItem("monthsary.scrollUnlocked.v1")).toBe("false");
+    expect(localStorage.getItem("monthsary.poemsUnlocked.v1")).toBe("false");
   });
 
   it("shows all six provisional poem chapters", async () => {
-    localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    unlockEverything();
     renderRoute("/poems");
 
     expect(await screen.findByTestId("poetry-collection")).toBeInTheDocument();
@@ -80,7 +132,7 @@ describe("story pages", () => {
   });
 
   it("shows poem text and chapter navigation", async () => {
-    localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    unlockEverything();
     renderRoute("/poems/01");
 
     expect(await screen.findByTestId("poem-content")).toHaveTextContent(
@@ -91,7 +143,7 @@ describe("story pages", () => {
   });
 
   it("shows poem five as five titled acts", async () => {
-    localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    unlockEverything();
     renderRoute("/poems/05");
 
     expect(
@@ -118,14 +170,14 @@ describe("story pages", () => {
   });
 
   it("shows a not-found page for unknown poem chapters", async () => {
-    localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    unlockEverything();
     renderRoute("/poems/unknown");
 
     expect(await screen.findByRole("heading", { name: "A missing page" })).toBeInTheDocument();
   });
 
   it("includes the anniversary closing with its fallback photograph", async () => {
-    localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    unlockEverything();
     renderRoute("/poems/06");
 
     expect(

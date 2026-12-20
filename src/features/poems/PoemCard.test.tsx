@@ -7,6 +7,7 @@ import { createStoryTestRouter } from "../../test/storyRouter";
 describe("poem card", () => {
   it("links a chapter with its title, summary, and reading estimate", async () => {
     localStorage.setItem("monthsary.scrollUnlocked.v1", "true");
+    localStorage.setItem("monthsary.poemsUnlocked.v1", "true");
     render(<RouterProvider router={createStoryTestRouter("/poems")} />);
 
     const card = await screen.findByTestId("poem-card-01");

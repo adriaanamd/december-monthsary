@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
+import { letter } from "../../content/letter";
 import { Flourish, SurfaceGrain } from "../../ornaments";
 import { ResetExperienceDialog } from "../../ResetExperienceDialog";
 import { useUnlock } from "../../unlock";
@@ -55,13 +56,16 @@ function SealedOverlay({
 }
 
 function ParchmentScroll() {
-  const { phase, open } = useUnlock();
+  const { phase, poemsUnlocked, letterPage, open, setLetterPage, unlockPoems } = useUnlock();
   const scrollWrap = useRef<HTMLDivElement>(null);
   const activeBefore = useRef(false);
+  const turnedPage = useRef(false);
   const previousPhase = useRef(phase);
   const opening = phase === "opening";
   const closing = phase === "closing";
   const visible = phase === "unlocked";
+  const totalPages = letter.pages.length;
+  const isLastPage = letterPage >= totalPages - 1;
 
   useEffect(() => {
     const prev = previousPhase.current;
@@ -85,13 +89,27 @@ function ParchmentScroll() {
     }
   }, [phase, visible, closing]);
 
+  useLayoutEffect(() => {
+    if (!turnedPage.current || !visible) return;
+    turnedPage.current = false;
+    scrollWrap.current?.scrollIntoView?.({ block: "start", behavior: "instant" });
+    document
+      .querySelector<HTMLElement>('[data-testid="letter-content"] h3')
+      ?.focus({ preventScroll: true });
+  }, [letterPage, visible]);
+
   function activate() {
     activeBefore.current = true;
     open();
   }
 
+  function handlePageChange(nextPage: number) {
+    turnedPage.current = true;
+    setLetterPage(nextPage);
+  }
+
   return (
-    <div ref={scrollWrap} className="mx-auto mt-12 w-full max-w-[44rem]">
+    <div ref={scrollWrap} className="mx-auto mt-12 w-full max-w-[44rem] scroll-mt-6">
       <div className="relative mx-auto w-full" aria-busy={opening || closing}>
         <PaperRoll position="top" />
 
@@ -103,7 +121,15 @@ function ParchmentScroll() {
           )}
 
           {(opening || visible || closing) && (
-            <LetterContent visible={visible} opening={opening} closing={closing} />
+            <LetterContent
+              visible={visible}
+              opening={opening}
+              closing={closing}
+              pageIndex={letterPage}
+              poemsUnlocked={poemsUnlocked}
+              onPageChange={handlePageChange}
+              onReachEnd={unlockPoems}
+            />
           )}
 
           {closing && (
@@ -119,18 +145,30 @@ function ParchmentScroll() {
       <div className="mt-9 flex min-h-12 flex-col items-center gap-3">
         {visible ? (
           <>
-            <Link
-              data-testid="unlock-poems-button"
-              to="/poems"
-              className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-ochre/70 bg-terracotta px-6 py-3 text-center text-sm font-semibold text-sand shadow-[0_14px_30px_-10px_rgba(198,107,61,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#b55c30] sm:px-8"
-            >
-              <span>Discover the Words I Saved for You</span>
-              <ArrowRight
-                aria-hidden="true"
-                size={18}
-                className="shrink-0 transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </Link>
+            {poemsUnlocked ? (
+              <Link
+                data-testid="unlock-poems-button"
+                to="/poems"
+                className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-ochre/70 bg-terracotta px-6 py-3 text-center text-sm font-semibold text-sand shadow-[0_14px_30px_-10px_rgba(198,107,61,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#b55c30] sm:px-8"
+              >
+                <span>Discover the Words I Saved for You</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  size={18}
+                  className="shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+                />
+              </Link>
+            ) : (
+              <p
+                role="status"
+                data-testid="letter-progress-hint"
+                className="py-2 text-center font-prose text-sm text-oat italic"
+              >
+                {isLastPage
+                  ? "Read to the very end of this page to unlock what awaits."
+                  : `Read through all ${totalPages} pages to unlock what awaits.`}
+              </p>
+            )}
             <ResetExperienceDialog reseal />
           </>
         ) : opening ? (
@@ -158,6 +196,7 @@ function ParchmentScroll() {
 
 export function LetterSection() {
   const locationState = useRouterState({ select: (state) => state.location.state });
+  const { phase } = useUnlock();
   return (
     <section
       data-testid="scroll-section"
@@ -192,7 +231,9 @@ export function LetterSection() {
             role="status"
             className="mx-auto mt-6 max-w-sm rounded-2xl border border-ochre/45 bg-moss-deep/90 px-5 py-3.5 text-sm text-sand shadow-lg"
           >
-            Every story has a beginning. Open the letter first.
+            {phase === "unlocked"
+              ? "Finish reading the letter to the very end first."
+              : "Every story has a beginning. Open the letter first."}
           </p>
         )}
       </div>
