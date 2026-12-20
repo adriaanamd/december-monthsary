@@ -3,6 +3,7 @@ import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { AppFooter } from "../components/layout/AppFooter";
 import { NotFoundPage } from "../components/layout/NotFoundPage";
 import { PageTransition } from "../components/layout/PageTransition";
+import { Snowfall, SnowfallProvider } from "../components/layout/Snowfall";
 import { UnlockProvider } from "../unlock";
 import "../index.css";
 
@@ -25,14 +26,17 @@ function RootComponent() {
   return (
     <RootDocument>
       <UnlockProvider>
-        <a
-          href="#main"
-          className="fixed top-3 left-3 z-50 -translate-y-[180%] rounded-full bg-sand px-5 py-2.5 text-sm font-semibold text-moss-deep shadow-lg transition-transform focus:translate-y-0"
-        >
-          Skip to content
-        </a>
-        <PageTransition />
-        <AppFooter />
+        <SnowfallProvider>
+          <a
+            href="#main"
+            className="fixed top-3 left-3 z-50 -translate-y-[180%] rounded-full bg-sand px-5 py-2.5 text-sm font-semibold text-moss-deep shadow-lg transition-transform focus:translate-y-0"
+          >
+            Skip to content
+          </a>
+          <Snowfall />
+          <PageTransition />
+          <AppFooter />
+        </SnowfallProvider>
       </UnlockProvider>
     </RootDocument>
   );
